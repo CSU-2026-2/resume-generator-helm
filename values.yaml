@@ -1,0 +1,36 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/csu-2026-2/resume-generator
+  tag: "unconfigured"
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+service:
+  enabled: true
+  port: 80
+  targetPort: 8080
+config: {}
+# Existing Kubernetes Secret; its keys are exposed as environment variables.
+existingSecret: ""
+# Optional Secret template. Supply data securely at deployment time, not in Git.
+secret:
+  create: false
+  data: {}
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+# Temporary stub endpoints; verify these when replacing the stub.
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+  initialDelaySeconds: 5
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: 8080
+  initialDelaySeconds: 2
+startupProbe: {}
