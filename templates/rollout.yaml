@@ -14,8 +14,8 @@ spec:
       app.kubernetes.io/managed-by: argo-rollouts
   strategy:
     canary:
-      maxSurge: 0
-      maxUnavailable: 0
+      maxSurge: {{ .Values.rollout.maxSurge }}
+      maxUnavailable: {{ .Values.rollout.maxUnavailable }}
       steps:
         - setWeight: {{ .Values.rollout.setWeight }}
         - analysis:
