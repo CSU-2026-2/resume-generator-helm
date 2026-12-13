@@ -1,37 +1,30 @@
 fullnameOverride: "team1-auth-service"
 replicaCount: 1
-
 image:
   repository: ghcr.io/csu-2026-2/resume-generator-auth
-  tag: "latest"
+  tag: "sha-a3a9bed34db6f0baf75027cff48d65ae78dd2ca5"
   pullPolicy: IfNotPresent
-
 imagePullSecrets:
   - name: ghcr-secret
-
 service:
   enabled: true
   port: 8080
   targetPort: 8080
-
 serviceAccount:
   create: true
   automountServiceAccountToken: false
-
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 65532
   runAsGroup: 65532
   seccompProfile:
     type: RuntimeDefault
-
 securityContext:
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: true
   capabilities:
     drop:
       - ALL
-
 config:
   APP_ENV: "production"
   PORT: "8080"
@@ -45,9 +38,7 @@ config:
   JWT_ALGORITHM: "HS256"
   JWT_EXPIRE_MINUTES: "60"
   CORS_ORIGINS: "*"
-
 existingSecret: "team1-auth-secret"
-
 externalSecret:
   enabled: true
   refreshInterval: "1m"
@@ -65,7 +56,6 @@ externalSecret:
       remoteRef:
         key: auth-service
         property: jwt_secret
-
 resources:
   requests:
     cpu: 50m
@@ -73,14 +63,12 @@ resources:
   limits:
     cpu: 200m
     memory: 192Mi
-
 livenessProbe:
   httpGet:
     path: /health
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10
-
 readinessProbe:
   httpGet:
     path: /ready
