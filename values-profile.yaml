@@ -7,6 +7,10 @@ rollout:
   revision: "1"
   # Share of the pods given to the canary before the analysis step.
   setWeight: 50
+  # At the canary step the new pod starts before a stable pod is removed, so the
+  # namespace is briefly at its CPU limit (Rollouts forbids both values to be zero).
+  maxSurge: 1
+  maxUnavailable: 0
   # The analysis Job requests the service for `rounds` times every `intervalSeconds`.
   analysis:
     rounds: 12
