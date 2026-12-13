@@ -1,0 +1,27 @@
+{{- if and .Values.rollout .Values.rollout.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: {{ include "resume-service.name" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  revisionHistoryLimit: 2
+  progressDeadlineSeconds: 600
+  progressDeadlineAbort: true
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "resume-service.name" . }}
+      app.kubernetes.io/managed-by: argo-rollouts
+  strategy:
+    canary:
+      maxSurge: 0
+      maxUnavailable: 0
+      steps:
+        - setWeight: {{ .Values.rollout.setWeight }}
+        - analysis:
+            templates:
+              - templateName: {{ include "resume-service.name" . }}-smoke
+        - setWeight: 100
+  template:
+    {{- include "resume-service.podTemplate" . | nindent 4 }}
+{{- end }}
