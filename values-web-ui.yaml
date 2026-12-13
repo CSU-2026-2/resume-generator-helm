@@ -1,46 +1,37 @@
 fullnameOverride: "team1-web-ui"
 replicaCount: 1
-
 image:
   repository: ghcr.io/csu-2026-2/resume-generator-web-ui
-  tag: "latest"
+  tag: "sha-7eab36360ec9343f254a2d8f8d4cd2a2253b2275"
   pullPolicy: IfNotPresent
-
 imagePullSecrets:
   - name: ghcr-secret
-
 service:
   enabled: true
   port: 80
   targetPort: 8080
-
 serviceAccount:
   create: true
   automountServiceAccountToken: false
-
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 101
   runAsGroup: 101
   seccompProfile:
     type: RuntimeDefault
-
 securityContext:
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: true
   capabilities:
     drop:
       - ALL
-
 volumes:
   - name: tmp
     emptyDir:
       sizeLimit: 16Mi
-
 volumeMounts:
   - name: tmp
     mountPath: /tmp
-
 resources:
   requests:
     cpu: 25m
@@ -48,21 +39,18 @@ resources:
   limits:
     cpu: 100m
     memory: 96Mi
-
 livenessProbe:
   httpGet:
     path: /health
     port: 8080
   initialDelaySeconds: 3
   periodSeconds: 10
-
 readinessProbe:
   httpGet:
     path: /ready
     port: 8080
   initialDelaySeconds: 2
   periodSeconds: 5
-
 # Enable either `httproute` (Gateway API, recommended when cluster uses Envoy Gateway)
 # or `ingress` once the exact *.kubepractice.ru hostname and Gateway/IngressClass are confirmed.
 ingress:
@@ -92,7 +80,6 @@ ingress:
           pathType: Prefix
           serviceName: team1-web-ui
           servicePort: 80
-
 httproute:
   enabled: false
   annotations: {}
