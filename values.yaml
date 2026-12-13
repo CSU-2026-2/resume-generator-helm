@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: ghcr.io/csu-2026-2/resume-generator
-  tag: "sha-e254961e61bf6f2a4e9e9700e1b20f3ddd77626e"
+  tag: "sha-0db6ef0f6a40b6624660fcc2386a2b7af2fd1d23"
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 service:
