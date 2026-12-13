@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: team1-kafka
+  namespace: argocd
+spec:
+  project: team1
+  source:
+    repoURL: https://github.com/CSU-2026-2/resume-generator-helm.git
+    targetRevision: main
+    path: kafka
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: team1-ns
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

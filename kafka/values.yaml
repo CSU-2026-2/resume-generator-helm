@@ -1,0 +1,25 @@
+fullnameOverride: team1-kafka
+
+image: apache/kafka:4.3.2
+imagePullPolicy: IfNotPresent
+heapOpts: -Xms256m -Xmx384m
+# The topics below are created by a Job once the broker is up; clients must not rely on implicit creation.
+autoCreateTopics: false
+
+persistence:
+  storageClass: local-path
+  size: 2Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    cpu: 500m
+    memory: 768Mi
+
+topics:
+  - name: resume.generate
+    partitions: 3
+  - name: resume.generated
+    partitions: 3
