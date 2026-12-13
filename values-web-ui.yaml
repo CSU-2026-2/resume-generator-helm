@@ -51,8 +51,8 @@ readinessProbe:
     port: 8080
   initialDelaySeconds: 2
   periodSeconds: 5
-# Enable either `httproute` (Gateway API, recommended when cluster uses Envoy Gateway)
-# or `ingress` once the exact *.kubepractice.ru hostname and Gateway/IngressClass are confirmed.
+# The site is published through the shared Gateway `default/eg` (Envoy Gateway, TLS with
+# the `*.kubepractice.ru` certificate). `ingress` is kept as an unused alternative.
 ingress:
   enabled: false
   className: ""
@@ -81,11 +81,11 @@ ingress:
           serviceName: team1-web-ui
           servicePort: 80
 httproute:
-  enabled: false
+  enabled: true
   annotations: {}
   parentRefs:
-    - name: gateway
-      namespace: envoy-gateway-system
+    - name: eg
+      namespace: default
   hostnames:
     - team1.kubepractice.ru
   rules:
