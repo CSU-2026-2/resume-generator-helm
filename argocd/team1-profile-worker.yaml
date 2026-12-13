@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: team1-profile-worker
+  namespace: argocd
+spec:
+  project: team1
+  source:
+    repoURL: https://github.com/CSU-2026-2/resume-generator-helm.git
+    targetRevision: main
+    path: .
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-profile.yaml
+        - values-profile-worker.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: team1-ns
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

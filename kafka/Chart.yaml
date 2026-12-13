@@ -1,0 +1,6 @@
+apiVersion: v2
+name: team1-kafka
+description: Single-broker KRaft Kafka for team1 with the resume generator topics
+type: application
+version: 0.1.0
+appVersion: "4.3.2"

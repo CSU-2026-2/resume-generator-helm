@@ -1,0 +1,57 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "team1-kafka.fullname" . }}-create-topics
+  labels:
+    app.kubernetes.io/name: {{ include "team1-kafka.fullname" . }}-topics
+    app.kubernetes.io/component: topics
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 10
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "team1-kafka.fullname" . }}-topics
+        app.kubernetes.io/component: topics
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+        - name: create-topics
+          image: {{ .Values.image | quote }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: KAFKA_HEAP_OPTS
+              value: "-Xms32m -Xmx128m"
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              bootstrap="{{ include "team1-kafka.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:9092"
+              topics=/opt/kafka/bin/kafka-topics.sh
+              {{- range .Values.topics }}
+              "$topics" --bootstrap-server "$bootstrap" --create --if-not-exists \
+                --topic {{ .name }} --partitions {{ .partitions }} --replication-factor 1
+              {{- end }}
+              "$topics" --bootstrap-server "$bootstrap" --list
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: 200m
+              memory: 384Mi

@@ -1,0 +1,16 @@
+# Applied on top of values-profile.yaml: the worker is the same image with the same
+# settings, only the name, the command and the size differ. The Secret with DB_PASSWORD
+# is synced by the API Application, the worker only consumes it.
+fullnameOverride: "team1-profile-worker"
+service:
+  enabled: false
+externalSecret:
+  enabled: false
+command: ["python", "-m", "app.worker"]
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 100m
+    memory: 192Mi
