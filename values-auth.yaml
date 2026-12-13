@@ -1,0 +1,89 @@
+fullnameOverride: "team1-auth-service"
+replicaCount: 1
+
+image:
+  repository: ghcr.io/csu-2026-2/resume-generator-auth
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: ghcr-secret
+
+service:
+  enabled: true
+  port: 8080
+  targetPort: 8080
+
+serviceAccount:
+  create: true
+  automountServiceAccountToken: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+config:
+  APP_ENV: "production"
+  PORT: "8080"
+  STORAGE_BACKEND: "postgres"
+  DB_HOST: "89.108.101.46"
+  DB_PORT: "17771"
+  DB_NAME: "team1"
+  DB_USER: "team1"
+  DB_SCHEMA: "auth"
+  DB_SSLMODE: "prefer"
+  JWT_ALGORITHM: "HS256"
+  JWT_EXPIRE_MINUTES: "60"
+  CORS_ORIGINS: "*"
+
+existingSecret: "team1-auth-secret"
+
+externalSecret:
+  enabled: true
+  refreshInterval: "1m"
+  secretStoreRef:
+    name: openbao
+    kind: SecretStore
+  targetSecretName: "team1-auth-secret"
+  creationPolicy: "Owner"
+  data:
+    - secretKey: DB_PASSWORD
+      remoteRef:
+        key: auth-service
+        property: db_password
+    - secretKey: JWT_SECRET
+      remoteRef:
+        key: auth-service
+        property: jwt_secret
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 192Mi
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8080
+  initialDelaySeconds: 3
+  periodSeconds: 5

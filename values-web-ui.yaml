@@ -1,0 +1,120 @@
+fullnameOverride: "team1-web-ui"
+replicaCount: 1
+
+image:
+  repository: ghcr.io/csu-2026-2/resume-generator-web-ui
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: ghcr-secret
+
+service:
+  enabled: true
+  port: 80
+  targetPort: 8080
+
+serviceAccount:
+  create: true
+  automountServiceAccountToken: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  runAsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+volumes:
+  - name: tmp
+    emptyDir:
+      sizeLimit: 16Mi
+
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 96Mi
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 3
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8080
+  initialDelaySeconds: 2
+  periodSeconds: 5
+
+# Enable either `httproute` (Gateway API, recommended when cluster uses Envoy Gateway)
+# or `ingress` once the exact *.kubepractice.ru hostname and Gateway/IngressClass are confirmed.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  tls: []
+  #   - secretName: team1-tls
+  #     hosts:
+  #       - team1.kubepractice.ru
+  hosts:
+    - host: team1.kubepractice.ru
+      paths:
+        - path: /api/v1/auth
+          pathType: Prefix
+          serviceName: team1-auth-service
+          servicePort: 8080
+        - path: /api/v1/profile
+          pathType: Prefix
+          serviceName: team1-profile-service
+          servicePort: 8080
+        - path: /api/v1/resumes
+          pathType: Prefix
+          serviceName: team1-profile-service
+          servicePort: 8080
+        - path: /
+          pathType: Prefix
+          serviceName: team1-web-ui
+          servicePort: 80
+
+httproute:
+  enabled: false
+  annotations: {}
+  parentRefs:
+    - name: gateway
+      namespace: envoy-gateway-system
+  hostnames:
+    - team1.kubepractice.ru
+  rules:
+    - path: /api/v1/auth
+      pathType: PathPrefix
+      serviceName: team1-auth-service
+      servicePort: 8080
+    - path: /api/v1/profile
+      pathType: PathPrefix
+      serviceName: team1-profile-service
+      servicePort: 8080
+    - path: /api/v1/resumes
+      pathType: PathPrefix
+      serviceName: team1-profile-service
+      servicePort: 8080
+    - path: /
+      pathType: PathPrefix
+      serviceName: team1-web-ui
+      servicePort: 80
