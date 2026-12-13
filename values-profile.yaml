@@ -1,5 +1,23 @@
 fullnameOverride: "team1-profile-service"
-replicaCount: 1
+# Two pods: one stable and one canary while a revision is being rolled out.
+replicaCount: 2
+rollout:
+  enabled: true
+  # Bump to roll out a new revision without rebuilding the image.
+  revision: "1"
+  # Share of the pods given to the canary before the analysis step.
+  setWeight: 50
+  # The analysis Job requests the service for `rounds` times every `intervalSeconds`.
+  analysis:
+    rounds: 12
+    intervalSeconds: "5"
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 100m
+        memory: 192Mi
 image:
   repository: ghcr.io/csu-2026-2/resume-generator-profile
   tag: "sha-cb9c8e415049a45e1cd6d449c45a51550aee7571"

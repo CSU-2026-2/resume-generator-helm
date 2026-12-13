@@ -1,0 +1,82 @@
+{{- if and .Values.rollout .Values.rollout.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: {{ include "resume-service.name" . }}-smoke
+spec:
+  metrics:
+    - name: smoke
+      count: 1
+      failureLimit: 0
+      provider:
+        job:
+          spec:
+            backoffLimit: 0
+            activeDeadlineSeconds: 300
+            template:
+              spec:
+                restartPolicy: Never
+                automountServiceAccountToken: false
+                {{- with .Values.imagePullSecrets }}
+                imagePullSecrets:
+                  {{- toYaml . | nindent 18 }}
+                {{- end }}
+                {{- with .Values.podSecurityContext }}
+                securityContext:
+                  {{- toYaml . | nindent 18 }}
+                {{- end }}
+                containers:
+                  - name: smoke
+                    image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+                    imagePullPolicy: {{ .Values.image.pullPolicy }}
+                    {{- with .Values.securityContext }}
+                    securityContext:
+                      {{- toYaml . | nindent 22 }}
+                    {{- end }}
+                    env:
+                      - name: TARGET
+                        value: http://{{ include "resume-service.name" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.port }}
+                      - name: ROUNDS
+                        value: {{ .Values.rollout.analysis.rounds | quote }}
+                      - name: INTERVAL_SECONDS
+                        value: {{ .Values.rollout.analysis.intervalSeconds | quote }}
+                    command:
+                      - python
+                      - -c
+                      - |
+                        import os
+                        import sys
+                        import time
+
+                        import httpx
+
+                        target = os.environ["TARGET"].rstrip("/")
+                        rounds = int(os.environ["ROUNDS"])
+                        interval = float(os.environ["INTERVAL_SECONDS"])
+                        checks = (
+                            ("/ready", 200, None),
+                            ("/api/v1/profile", 401, None),
+                            ("/api/v1/profile", 401, "invalid-token"),
+                        )
+                        failures = 0
+                        for number in range(1, rounds + 1):
+                            for path, expected, token in checks:
+                                try:
+                                    # A new client per request opens a new connection, so the Service
+                                    # spreads the checks over every pod behind it, the canary included.
+                                    with httpx.Client(timeout=3.0) as client:
+                                        response = client.get(
+                                            target + path, headers={"Authorization": "Bearer " + token} if token else {}
+                                        )
+                                    outcome = response.status_code
+                                except httpx.HTTPError as exc:
+                                    outcome = type(exc).__name__
+                                if outcome != expected:
+                                    failures += 1
+                                print("round {}: GET {} {} -> {}".format(
+                                    number, path, "with token" if token else "without token", outcome), flush=True)
+                            time.sleep(interval)
+                        sys.exit(1 if failures else 0)
+                    resources:
+                      {{- toYaml .Values.rollout.analysis.resources | nindent 22 }}
+{{- end }}

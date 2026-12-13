@@ -20,3 +20,6 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    syncOptions:
+      # Delay pruning until the new Rollout is healthy, so the old Deployment goes last.
+      - PruneLast=true

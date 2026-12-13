@@ -6,6 +6,11 @@ service:
   enabled: false
 externalSecret:
   enabled: false
+# Only the API is released through the canary; the worker stays a plain Deployment
+# with a single replica.
+replicaCount: 1
+rollout:
+  enabled: false
 command: ["python", "-m", "app.worker"]
 resources:
   requests:
