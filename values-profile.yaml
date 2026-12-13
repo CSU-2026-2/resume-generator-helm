@@ -4,7 +4,7 @@ replicaCount: 2
 rollout:
   enabled: true
   # Bump to roll out a new revision without rebuilding the image.
-  revision: "2"
+  revision: "3"
   # Share of the pods given to the canary before the analysis step.
   setWeight: 50
   # At the canary step the new pod starts before a stable pod is removed, so the
@@ -58,7 +58,7 @@ config:
   DB_SCHEMA: "profile"
   DB_SSLMODE: "prefer"
   CORS_ORIGINS: "*"
-  AUTH_BASE_URL: "http://team1-auth-service.invalid:8080"
+  AUTH_BASE_URL: "http://team1-auth-service:8080"
   KAFKA_BOOTSTRAP_SERVERS: "team1-kafka.team1-ns.svc.cluster.local:9092"
 existingSecret: "team1-profile-secret"
 externalSecret:

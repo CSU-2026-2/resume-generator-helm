@@ -8,6 +8,10 @@ spec:
   revisionHistoryLimit: 2
   progressDeadlineSeconds: 600
   progressDeadlineAbort: true
+  # Keep the last AnalysisRuns, successful and failed, for inspection; older ones and their Jobs are removed.
+  analysis:
+    successfulRunHistoryLimit: 3
+    unsuccessfulRunHistoryLimit: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "resume-service.name" . }}
