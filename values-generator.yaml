@@ -1,0 +1,64 @@
+# Applied on top of values.yaml. Internal service: consumes resume.generate and publishes
+# resume.generated; no route, no database. Replicas belong to the HPA, so the pod count
+# follows the CPU load and is capped by the 3 partitions of the topic.
+fullnameOverride: "team1-generator-service"
+image:
+  repository: ghcr.io/csu-2026-2/resume-generator-generator
+  tag: "sha-637ba82a054229e15d3fc6ef3a0474c7ee41adea"
+  pullPolicy: IfNotPresent
+imagePullSecrets:
+  - name: ghcr-secret
+service:
+  enabled: true
+  port: 8080
+  targetPort: 8080
+serviceAccount:
+  create: true
+  automountServiceAccountToken: false
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+config:
+  APP_ENV: "production"
+  PORT: "8080"
+  KAFKA_BOOTSTRAP_SERVERS: "team1-kafka.team1-ns.svc.cluster.local:9092"
+  AVATAR_SIZE: "512"
+  SHUTDOWN_TIMEOUT_SECONDS: "20"
+# Longer than the delivery timeout (10 s) plus the consumer shutdown wait (20 s).
+terminationGracePeriodSeconds: 30
+resources:
+  requests:
+    cpu: 80m
+    memory: 128Mi
+  limits:
+    cpu: 100m
+    memory: 256Mi
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 60
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 10
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8080
+  initialDelaySeconds: 3
+  periodSeconds: 5
