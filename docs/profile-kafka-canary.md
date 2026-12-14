@@ -28,12 +28,12 @@ OpenBao `secret/profile-service`, поле `db_password`. `ExternalSecret team1-
 |---|---|---|---|
 | `team1-auth-service` | 1 | `50m / 64Mi` | `200m / 192Mi` |
 | `team1-web-ui` | 1 | `25m / 32Mi` | `100m / 96Mi` |
-| заглушка `resume-generator-resume-service` | 1 | `100m / 128Mi` | `500m / 512Mi` |
 | `team1-kafka` | 1 | `100m / 384Mi` | `500m / 768Mi` |
 | `team1-profile-service` | 2 | `64m / 64Mi` | `200m / 192Mi` |
 | `team1-profile-worker` | 1 | `50m / 64Mi` | `100m / 192Mi` |
+| `team1-generator-service` | 1–3 (HPA) | `80m / 128Mi` | `100m / 256Mi` |
 
-На `generator-service` остаётся `200m` CPU по limits.
+Итог по limits с тремя подами генератора: `1600m / 2400Mi`. На шаге canary появляются четвёртый под API (`200m`) и Job анализа (`100m`), итого `1900m`.
 
 ## 5. Canary API
 

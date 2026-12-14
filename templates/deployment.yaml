@@ -4,7 +4,9 @@ kind: Deployment
 metadata:
   name: {{ include "resume-service.name" . }}
 spec:
+  {{- if not (and .Values.autoscaling .Values.autoscaling.enabled) }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "resume-service.name" . }}
